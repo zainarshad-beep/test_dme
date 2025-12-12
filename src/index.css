@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.LHvmP {
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0px 0px !important;
+  height: auto !important;
+}
+.kMWSLL {
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0px 0px !important;
+  height: auto !important;
+}
+.idqJfD {
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0px 0px !important;
+  height: auto !important;
+}
+.gSGLEP {
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0px 0px !important;
+  height: auto !important;
+}
+.LHvmP :focus-visible {
+  outline: none !important;
+}
+
+/* CSS for ADD CARD PAYMENT form field to remove bg and shadow */
+
+.esMNVq {
+  border: none !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 0px !important;
+  /* border-color: rgb(255 255 255 / 0%);
+  box-shadow: rgb(255 255 255 / 0%) 0px 0px 0px 1px; */
+}
+.prDrq {
+  border: none !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 0px !important;
+  /* border-color: rgb(255 255 255 / 0%);
+  box-shadow: rgb(255 255 255 / 0%) 0px 0px 0px 1px; */
+}
+.LHvmP {
+  border: none !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 0px !important;
+  /* border-color: rgb(255 255 255 / 0%);
+  box-shadow: rgb(255 255 255 / 0%) 0px 0px 0px 1px; */
+}
+.jcSpbq {
+  border: none !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 0px !important;
+  /* border-color: rgb(255 255 255 / 0%);
+  box-shadow: rgb(255 255 255 / 0%) 0px 0px 0px 1px; */
+}
+.fCejHO {
+  border: none !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 0px !important;
+  /* border-color: rgb(255 255 255 / 0%);
+  box-shadow: rgb(255 255 255 / 0%) 0px 0px 0px 1px; */
+}

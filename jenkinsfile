@@ -1,0 +1,112 @@
+pipeline {
+    agent {
+        label 'jenkins'
+    }
+    environment {
+        NODE_ENV = 'production'
+        REMOTE_SERVER = "root@72.62.23.44"
+        DIR_PATH = "/tmp/${JOB_BASE_NAME}"
+        SLACK_CHANNEL = '#app-development'
+        SLACK_CREDENTIALS_ID = 'c2a1d268-33dd-4f53-bded-60374047c2ee'
+    }
+
+    stages {
+        stage('Container Cleanup') {
+            steps {
+                script {
+                    // Check if container exists and remove it
+                    def containerExists = sh(
+                        script: 'docker ps -a --filter name=unidme-admin-front --format "{{.Names}}"',
+                        returnStdout: true
+                    ).trim()
+                    
+                    if (containerExists) {
+                        echo "Removing existing container: unidme-admin-front"
+                        sh 'docker rm -f unidme-admin-front'
+                    } else {
+                        echo "No existing container found"
+                    }
+                }
+            }
+        }
+
+        stage('Checkout') {
+            steps {
+                git branch: "${env.BRANCH_NAME}", url: 'git@bitbucket.org:7kc/uni_dme_web_frontend_admin.git'
+            }
+        }
+
+        stage('Set Environment Variables') {
+            steps {
+                script {
+                    String sedCommand = ''
+                    if (env.BRANCH_NAME == 'development') {
+                        env.REMOTE_DIR = '/www/wwwroot/unidmewebdev.7kctech.com/'
+                        sedCommand = "sed -i 's|VITE_BASE_URL=.*|VITE_BASE_URL=https://universaldmeapidev.7kctech.com/|' example.env"
+                    } else if (env.BRANCH_NAME == 'testing') {
+                        env.REMOTE_DIR = '/www/wwwroot/universaldmeqa.7kctech.com'
+                        sedCommand = "sed -i 's|VITE_BASE_URL=.*|VITE_BASE_URL=https://universaldmeapiqa.7kctech.com/|' example.env"
+                    } else if (env.BRANCH_NAME == 'staging') {
+                        env.REMOTE_DIR = '/www/wwwroot/unidmewebstaging.7kctech.com/'
+                        sedCommand = "sed -i 's|VITE_BASE_URL=.*|VITE_BASE_URL=https://universaldmeapistaging.7kctech.com/|' example.env"
+                    } else if (env.BRANCH_NAME == 'production') {
+                        env.REMOTE_DIR = '/www/wwwroot/unidmeweb.7kctech.com/'
+                        sedCommand = "sed -i 's|VITE_BASE_URL=.*|VITE_BASE_URL=https://universaldmeapi.7kctech.com/|' example.env"
+                    } else {
+                        error "Unsupported branch: ${env.BRANCH_NAME}"
+                    }
+                    if (sedCommand) {
+                        sh "${sedCommand}"
+                    }
+                    sh "cp example.env .env"
+                    sh "cat .env"
+                    echo "Using REMOTE_DIR: ${env.REMOTE_DIR}"
+                    
+                }
+            }
+        }
+
+        stage('Build') {
+            steps {
+                script {
+                    // Force clean build to avoid cached environment variables
+                    sh 'docker build --no-cache -t unidme-admin-front-qa .'
+                    sh 'docker run -it -d -p 4087:80 --name unidme-admin-front-qa unidme-admin-front-qa'
+                    sh 'docker cp unidme-admin-front-qa:/usr/share/nginx/html/. /tmp/unidme-admin-front-qa/'
+                    
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                script {
+                    sh """
+                        rsync -av /tmp/unidme-admin-front-qa/* ${env.REMOTE_SERVER}:${env.REMOTE_DIR}
+                        docker rm -f unidme-admin-front-qa
+                    """
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+           sh "echo 'files copied'"
+        }
+        success {
+            slackSend(
+                channel: "${env.SLACK_CHANNEL}",
+                color: "good",
+                message: "Pipeline SUCCESSFUL: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}\nBranch: ${env.BRANCH_NAME}\nMore details: ${env.BUILD_URL}"
+            )
+        }
+        failure {
+            slackSend(
+                channel: "${env.SLACK_CHANNEL}",
+                color: "danger",
+                message: "Pipeline FAILED: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}\nBranch: ${env.BRANCH_NAME}\nMore details: ${env.BUILD_URL}"
+            )
+        }
+    }
+}
